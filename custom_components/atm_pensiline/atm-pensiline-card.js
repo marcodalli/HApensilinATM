@@ -1,12 +1,19 @@
 /* ATM Pensiline — custom Lovelace card. */
-const HA_API = "/api/atm_pensiline";
-
 class AtmPensilineCard extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
     this._data = new Map();
+    this._names = new Map();
     this._errors = new Map();
+  }
+
+  static getStubConfig() {
+    return {
+      title: "Tempi di attesa autobus",
+      stops: ["1234567", "7654321"],
+      refresh_interval: 30,
+    };
   }
 
   setConfig(config) {
@@ -18,32 +25,39 @@ class AtmPensilineCard extends HTMLElement {
       refresh: Math.max(15, Number(config.refresh_interval ?? 30)),
       title: config.title ?? "",
     };
+    this._started = false;
     this._render();
-    this._refresh();
     clearInterval(this._timer);
-    this._timer = setInterval(() => this._refresh(), this._config.refresh * 1000);
+    this._timer = setInterval(() => {
+      if (this._hass) this._refresh();
+    }, this._config.refresh * 1000);
+    if (this._hass) this._start();
   }
 
-  set hass(hass) { this._hass = hass; }
+  set hass(hass) {
+    this._hass = hass;
+    if (this._config && !this._started) this._start();
+  }
 
   disconnectedCallback() { clearInterval(this._timer); }
 
   getCardSize() { return Math.max(2, this._config?.stops.length ?? 1); }
 
+  _start() {
+    this._started = true;
+    this._refresh();
+  }
+
   async _refresh() {
+    if (!this._hass?.callApi) return;
     await Promise.all(this._config.stops.map(async (id) => {
       try {
-        const path = `${HA_API}/${encodeURIComponent(id)}`;
-        const url = this._hass?.hassUrl ? this._hass.hassUrl(path) : path;
-        const response = await fetch(url, {
-          headers: { Accept: "application/json" },
-          credentials: "same-origin",
-        });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        this._data.set(id, this._extract(await response.json()));
+        const payload = await this._hass.callApi("GET", `atm_pensiline/${encodeURIComponent(id)}`);
+        this._data.set(id, this._extract(payload));
+        this._names.set(id, payload?.Description || id);
         this._errors.delete(id);
       } catch (error) {
-        this._errors.set(id, error.message || "Errore di rete");
+        this._errors.set(id, error.message || String(error) || "Errore di rete");
       }
     }));
     this._render();
@@ -94,7 +108,8 @@ class AtmPensilineCard extends HTMLElement {
         const late = !warning && this._minutes(row.wait) > 10;
         return `<tr><td class="code">${escape(row.code)}</td><td>${escape(row.description)}</td><td class="wait ${late ? "late" : ""}">${warning ? '<span class="warning" title="Tempo in aggiornamento">▲</span> ' : ""}${escape(row.wait)}</td></tr>`;
       }).join("")}</tbody></table>`;
-      return `<section><div class="stop">Fermata ${escape(id)}</div>${body}</section>`;
+      const name = this._names.get(id) || id;
+      return `<section><div class="stop">${escape(name)}</div>${body}</section>`;
     }).join("");
     this.shadowRoot.innerHTML = `<style>
       :host{display:block}.card{background:var(--ha-card-background,var(--card-background-color,#fff));color:var(--primary-text-color);border-radius:var(--ha-card-border-radius,12px);box-shadow:var(--ha-card-box-shadow,0 2px 6px #0002);padding:16px;overflow:hidden}

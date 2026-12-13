@@ -20,6 +20,8 @@ Custom card Lovelace e integrazione per Home Assistant che mostrano i tempi di a
 
 La card JavaScript è inclusa nella cartella dell'integrazione e viene servita da Home Assistant. La configurazione dell'integrazione non richiede YAML, credenziali o opzioni: gli ID delle fermate si inseriscono nella configurazione della card.
 
+La risorsa Lovelace va aggiunta manualmente dopo aver configurato l'integrazione. Se compare `Custom element doesn't exist: atm-pensiline-card`, controlla che la risorsa `/atm_pensiline/atm-pensiline-card.js` sia presente e abbia tipo **Modulo JavaScript**, poi ricarica la pagina svuotando la cache del browser. Puoi verificare prima che l'integrazione sia caricata aprendo quell'URL sullo stesso host di Home Assistant: deve mostrare il codice JavaScript, non un errore 404.
+
 ## Configurazione Lovelace
 
 Inserisci una scheda manuale e indica gli ID delle pensiline in `stops`:
@@ -28,12 +30,12 @@ Inserisci una scheda manuale e indica gli ID delle pensiline in `stops`:
 type: custom:atm-pensiline-card
 title: Tempi di attesa autobus
 stops:
-  - ID_FERMATA_1
-  - ID_FERMATA_2
+  - 1234567
+  - 7654321
 refresh_interval: 30
 ```
 
-`refresh_interval` è in secondi (minimo 15). `title` è facoltativo. La card mostra una sezione per ogni ID e una tabella senza intestazioni con codice linea, descrizione e messaggio di attesa. Per **in coda** o **ricalcolo** appare un triangolo rosso; i tempi superiori a 10 minuti sono rossi.
+Quando aggiungi la card dal selettore, questa configurazione d'esempio viene proposta automaticamente; sostituisci i due ID con quelli delle tue fermate. `refresh_interval` è in secondi (minimo 15). `title` è facoltativo. La card mostra il nome della fermata ricavato da `Description` e una tabella senza intestazioni con codice linea, descrizione e messaggio di attesa. Per **in coda** o **ricalcolo** appare un triangolo rosso; i tempi superiori a 10 minuti sono rossi.
 
 L'integrazione espone `/api/atm_pensiline/<ID>` in Home Assistant e inoltra la richiesta a `https://giromilano.atm.it/proxy.tpportal/api/tpPortal/geodata/pois/<ID>?lang=it`. L'endpoint locale richiede l'autenticazione Home Assistant; la card lo chiama usando la sessione del browser. L'API ATM è non ufficiale e può cambiare.
 
