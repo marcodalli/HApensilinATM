@@ -57,7 +57,7 @@ async def async_setup_entry(hass: HomeAssistant, entry) -> bool:
             StaticPathConfig(
                 "/atm_pensiline/atm-pensiline-card.js",
                 str(Path(__file__).parent / "atm-pensiline-card.js"),
-                True,
+                False,
             )
         ]
     )
