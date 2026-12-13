@@ -49,15 +49,36 @@ class AtmPensilineCard extends HTMLElement {
   }
 
   async _refresh() {
-    if (!this._hass?.callApi) return;
+    if (!this._hass?.fetchWithAuth || !this._hass?.hassUrl) return;
     await Promise.all(this._config.stops.map(async (id) => {
       try {
-        const payload = await this._hass.callApi("GET", `atm_pensiline/${encodeURIComponent(id)}`);
+        const url = this._hass.hassUrl(`/api/atm_pensiline/${encodeURIComponent(id)}`);
+        const response = await this._hass.fetchWithAuth(url, {
+          headers: { Accept: "application/json" },
+        });
+        if (!response.ok) {
+          let detail = "";
+          try {
+            const body = await response.json();
+            detail = body.message || body.error || "";
+          } catch (_error) {
+            detail = await response.text().catch(() => "");
+          }
+          throw new Error(`HTTP ${response.status}${detail ? `: ${detail}` : ""}`);
+        }
+        const payload = await response.json();
         this._data.set(id, this._extract(payload));
         this._names.set(id, payload?.Description || id);
         this._errors.delete(id);
       } catch (error) {
-        this._errors.set(id, error.message || String(error) || "Errore di rete");
+        const message = typeof error === "string"
+          ? error
+          : typeof error?.message === "string"
+            ? error.message
+            : error?.status
+              ? `HTTP ${error.status}`
+              : JSON.stringify(error);
+        this._errors.set(id, message || "Errore di rete");
       }
     }));
     this._render();
