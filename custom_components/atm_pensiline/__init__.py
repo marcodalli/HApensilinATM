@@ -31,15 +31,26 @@ class AtmPensilineStopView(HomeAssistantView):
             async with session.get(
                 f"{ATM_API}/{stop_id}?lang=it",
                 headers={
-                    "Accept": "application/json, text/plain, */*",
-                    "Accept-Language": "it-IT,it;q=0.9,en-US;q=0.8,en;q=0.7",
-                    "Accept-Encoding": "identity",
-                    "Origin": "https://giromilano.atm.it",
-                    "Referer": "https://giromilano.atm.it/",
+                    "Accept": (
+                        "text/html,application/xhtml+xml,application/xml;q=0.9,"
+                        "image/avif,image/webp,image/apng,*/*;q=0.8,"
+                        "application/signed-exchange;v=b3;q=0.7"
+                    ),
+                    "Accept-Language": "it,it-IT;q=0.9,en;q=0.8,en-GB;q=0.7,en-US;q=0.6",
+                    "Cache-Control": "max-age=0",
+                    "Priority": "u=0, i",
+                    "Sec-CH-UA": '"Chromium";v="158", "Not.A/Brand";v="24", "Microsoft Edge";v="158"',
+                    "Sec-CH-UA-Mobile": "?0",
+                    "Sec-CH-UA-Platform": '"Windows"',
+                    "Sec-Fetch-Dest": "document",
+                    "Sec-Fetch-Mode": "navigate",
+                    "Sec-Fetch-Site": "none",
+                    "Sec-Fetch-User": "?1",
+                    "Upgrade-Insecure-Requests": "1",
                     "User-Agent": (
                         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
                         "AppleWebKit/537.36 (KHTML, like Gecko) "
-                        "Chrome/131.0.0.0 Safari/537.36"
+                        "Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0"
                     ),
                 },
                 timeout=ClientTimeout(total=12),
