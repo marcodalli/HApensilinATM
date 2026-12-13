@@ -30,7 +30,18 @@ class AtmPensilineStopView(HomeAssistantView):
         try:
             async with session.get(
                 f"{ATM_API}/{stop_id}?lang=it",
-                headers={"Accept": "application/json"},
+                headers={
+                    "Accept": "application/json, text/plain, */*",
+                    "Accept-Language": "it-IT,it;q=0.9,en-US;q=0.8,en;q=0.7",
+                    "Accept-Encoding": "identity",
+                    "Origin": "https://giromilano.atm.it",
+                    "Referer": "https://giromilano.atm.it/",
+                    "User-Agent": (
+                        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                        "AppleWebKit/537.36 (KHTML, like Gecko) "
+                        "Chrome/131.0.0.0 Safari/537.36"
+                    ),
+                },
                 timeout=ClientTimeout(total=12),
             ) as response:
                 if response.status != 200:
