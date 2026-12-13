@@ -1,0 +1,10 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "ATM Pensiline",
+        "description": "Aggiunge il proxy locale per le schede Lovelace ATM. Non servono credenziali o altre opzioni."
+      }
+    }
+  }
+}

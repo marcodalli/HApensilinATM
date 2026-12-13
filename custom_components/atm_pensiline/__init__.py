@@ -45,7 +45,12 @@ class AtmPensilineStopView(HomeAssistantView):
 
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
-    """Register the authenticated proxy endpoint."""
+    """Set up the integration."""
+    return True
+
+
+async def async_setup_entry(hass: HomeAssistant, entry) -> bool:
+    """Register the authenticated proxy endpoint and card resource."""
     hass.http.register_view(AtmPensilineStopView)
     await hass.http.async_register_static_paths(
         [

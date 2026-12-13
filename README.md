@@ -8,22 +8,17 @@ Custom card Lovelace e integrazione per Home Assistant che mostrano i tempi di a
 
 1. Pubblica il repository su GitHub e aggiungilo in HACS come repository personalizzato di tipo **Integrazione**.
 2. Installa **ATM Pensiline** da HACS.
-3. Aggiungi `atm_pensiline:` a `configuration.yaml` e riavvia Home Assistant.
-4. Aggiungi la risorsa Lovelace indicata qui sotto e ricarica la pagina.
+3. Riavvia Home Assistant.
+4. Vai in **Impostazioni → Dispositivi e servizi → Aggiungi integrazione**, cerca **ATM Pensiline** e completa il flusso.
+5. Aggiungi la risorsa Lovelace indicata qui sotto e ricarica la pagina.
 
 ### Manuale
 
 1. Copia `custom_components/atm_pensiline` in `/config/custom_components/atm_pensiline/` e riavvia Home Assistant.
-2. Aggiungi `atm_pensiline:` a `/config/configuration.yaml` e riavvia Home Assistant.
+2. Vai in **Impostazioni → Dispositivi e servizi → Aggiungi integrazione**, cerca **ATM Pensiline** e completa il flusso.
 3. In **Impostazioni → Dashboard → Risorse**, aggiungi `/atm_pensiline/atm-pensiline-card.js` come risorsa di tipo **Modulo JavaScript**.
 
-La card JavaScript è inclusa nella cartella dell'integrazione e viene servita da Home Assistant.
-
-La sezione minima da aggiungere a `configuration.yaml` è:
-
-```yaml
-atm_pensiline:
-```
+La card JavaScript è inclusa nella cartella dell'integrazione e viene servita da Home Assistant. La configurazione dell'integrazione non richiede YAML, credenziali o opzioni: gli ID delle fermate si inseriscono nella configurazione della card.
 
 ## Configurazione Lovelace
 
@@ -31,10 +26,10 @@ Inserisci una scheda manuale e indica gli ID delle pensiline in `stops`:
 
 ```yaml
 type: custom:atm-pensiline-card
-title: Autobus vicino a casa
+title: Tempi di attesa autobus
 stops:
-  - 5852607
-  - 1234567
+  - ID_FERMATA_1
+  - ID_FERMATA_2
 refresh_interval: 30
 ```
 

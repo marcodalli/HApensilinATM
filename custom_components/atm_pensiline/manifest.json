@@ -2,7 +2,7 @@
   "domain": "atm_pensiline",
   "name": "ATM Pensiline",
   "codeowners": [],
-  "config_flow": false,
+  "config_flow": true,
   "documentation": "https://github.com/marcodalli/HApensilinATM",
   "issue_tracker": "https://github.com/marcodalli/HApensilinATM/issues",
   "iot_class": "cloud_polling",
