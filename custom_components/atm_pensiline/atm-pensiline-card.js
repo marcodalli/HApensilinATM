@@ -49,11 +49,11 @@ class AtmPensilineCard extends HTMLElement {
   }
 
   async _refresh() {
-    if (!this._hass?.fetchWithAuth || !this._hass?.hassUrl) return;
+    if (!this._hass?.fetchWithAuth) return;
     await Promise.all(this._config.stops.map(async (id) => {
       try {
-        const url = this._hass.hassUrl(`/api/atm_pensiline/${encodeURIComponent(id)}`);
-        const response = await this._hass.fetchWithAuth(url, {
+        const path = `/api/atm_pensiline/${encodeURIComponent(id)}`;
+        const response = await this._hass.fetchWithAuth(path, {
           headers: { Accept: "application/json" },
         });
         if (!response.ok) {
